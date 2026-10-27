@@ -1,0 +1,64 @@
+{% load ui %}<form class="filter-bar" method="get" action="/assignments/">
+<input type="hidden" name="semester" value="{{ semester.id }}">
+<label class="search-field">{% include 'dashboard/includes/icon.html' with name='search' %}<input name="q" placeholder="Найти задание…" value="{{ request.GET.q }}" aria-label="Поиск задания">
+</label>
+<select name="discipline" aria-label="Фильтр по дисциплине">
+<option value="">Все дисциплины</option>{% for subject in subjects %}<option value="{{ subject.id }}" {% if request.GET.discipline == subject.id|stringformat:'s' %}selected{% endif %}>{{ subject.name }}</option>{% endfor %}</select>
+<select name="status" aria-label="Фильтр по статусу">
+<option value="">Все статусы</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+<select name="deadline" aria-label="Фильтр по сроку">
+<option value="">Все сроки</option>
+<option value="soon" {% if request.GET.deadline == 'soon' %}selected{% endif %}>В ближайшие 72 часа</option>
+<option value="overdue" {% if request.GET.deadline == 'overdue' %}selected{% endif %}>Просроченные</option>
+</select>
+<select name="ordering" aria-label="Сортировка">
+<option value="deadline">По сроку ↑</option>
+<option value="-deadline" {% if request.GET.ordering == '-deadline' %}selected{% endif %}>По сроку ↓</option>
+<option value="newest" {% if request.GET.ordering == 'newest' %}selected{% endif %}>Сначала новые</option>
+<option value="title" {% if request.GET.ordering == 'title' %}selected{% endif %}>По названию</option>
+</select>
+<button class="button button-secondary">Применить</button>
+</form>
+<div class="panel table-panel">
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>Задание</th>
+<th>Дисциплина</th>
+<th>Дедлайн</th>
+<th>Статус</th>
+<th>
+<span class="sr-only">Действия</span>
+</th>
+</tr>
+</thead>
+<tbody>{% for task in tasks %}<tr>
+<td>
+<strong>{{ task.title }}</strong>
+<span class="cell-subtitle">{{ task.get_kind_display }}{% if task.max_score %} · до {{ task.max_score|points }} баллов{% endif %}</span>
+</td>
+<td>{{ task.discipline.name }}</td>
+<td>{% if task.deadline %}<time datetime="{{ task.deadline|date:'c' }}" class="{% if task.is_overdue %}danger-text{% endif %}">{{ task.deadline|date:'j E, H:i' }}</time>{% if task.is_overdue %}<span class="cell-subtitle danger-text">Просрочено</span>{% endif %}{% else %}<span class="muted">Без срока</span>{% endif %}</td>
+<td>
+<button class="badge status-{{ task.status }} status-button" data-cycle-status="{{ task.id }}" data-status="{{ task.status }}" title="Изменить статус">{{ task.get_status_display }}{% include 'dashboard/includes/icon.html' with name='chevron' %}</button>
+</td>
+<td>
+<div class="row-actions">
+<button class="icon-button" data-edit="assignment" data-id="{{ task.id }}" aria-label="Редактировать задание {{ task.title }}">{% include 'dashboard/includes/icon.html' with name='edit' %}</button>
+<button class="icon-button" data-delete="assignment" data-id="{{ task.id }}" aria-label="Удалить задание {{ task.title }}">{% include 'dashboard/includes/icon.html' with name='trash' %}</button>
+</div>
+</td>
+</tr>{% empty %}<tr>
+<td colspan="5">
+<div class="empty-state">
+<span class="empty-icon">{% include 'dashboard/includes/icon.html' with name='check' %}</span>
+<h2>Здесь пока нет заданий</h2>
+<p>Добавьте первое задание или измените фильтры.</p>
+<button type="button" class="button button-primary" data-create="assignment">Добавить задание</button>
+</div>
+</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+</div>

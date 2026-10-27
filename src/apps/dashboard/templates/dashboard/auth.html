@@ -1,0 +1,62 @@
+{% extends 'dashboard/base.html' %}{% block title %}{% if mode == 'register' %}Регистрация{% elif mode == 'forgot' or mode == 'reset' %}Восстановление доступа{% else %}Вход{% endif %} · Ballum{% endblock %}{% block body %}<div class="auth-shell">
+<aside class="auth-story">
+<a class="brand" href="/">
+<span class="brand-mark">b<span>
+</span>
+</span>
+<span>ballum<span class="brand-dot">.</span>
+</span>
+</a>
+<div class="auth-story-main">
+<span class="auth-kicker">ВАШ ЛИЧНЫЙ ПОМОЩНИК В УЧЁБЕ</span>
+<h1>Больше ясности.<br>Меньше суеты.</h1>
+<p>Предметы, баллы и дедлайны —<br>в одном спокойном пространстве.</p>
+<div class="auth-preview">
+<div class="auth-preview-head">
+<span class="preview-icon">{% include 'dashboard/includes/icon.html' with name='book' %}</span>
+<div>
+<strong>Всё складывается</strong>
+<span>Шаг за шагом, семестр за семестром</span>
+</div>
+<span class="preview-spark">✦</span>
+</div>
+<div class="preview-line">
+<span>Учебные результаты</span>
+<span>Каждый балл важен</span>
+</div>
+<div class="preview-track">
+<span>
+</span>
+</div>
+<div class="preview-checks">
+<span>{% include 'dashboard/includes/icon.html' with name='check' %}Понятный прогресс</span>
+<span>{% include 'dashboard/includes/icon.html' with name='clock' %}Дедлайны под рукой</span>
+</div>
+</div>
+</div>
+<span class="auth-story-footer">В своём темпе. К своим результатам.</span>
+</aside>
+<main class="auth-main" id="main-content">
+<div class="auth-box entrance">
+<a class="brand auth-mobile-brand" href="/">ballum<span class="brand-dot">.</span>
+</a>
+<span class="auth-overline">УЧЁБА ПОД КОНТРОЛЕМ</span>
+<h2>{% if mode == 'register' %}Начнём вашу историю{% elif mode == 'forgot' %}Вернём доступ{% elif mode == 'reset' %}Новый пароль{% else %}С возвращением{% endif %}<span class="heading-spark">{% if mode == 'login' %}✦{% endif %}</span>
+</h2>
+<p class="auth-subtitle">{% if mode == 'register' %}Создайте аккаунт и освободите место для важного.{% elif mode == 'forgot' %}Введите email — отправим ссылку для сброса пароля.{% elif mode == 'reset' %}Придумайте надёжный пароль для вашего аккаунта.{% else %}Войдите, чтобы продолжить в своём темпе.{% endif %}</p>
+<form id="auth-form" class="form-fields" data-mode="{{ mode }}" data-uid="{{ uid }}" data-token="{{ token }}">{% if mode == 'register' %}<label class="field">Как вас зовут?<input name="first_name" required maxlength="150" placeholder="Ваше имя" autocomplete="given-name">
+</label>{% endif %}{% if mode != 'reset' %}<label class="field">Email<input name="email" type="email" required autocomplete="email" placeholder="student@example.com">
+</label>{% endif %}{% if mode != 'forgot' %}<label class="field">Пароль<div class="password-field">
+<input name="password" type="password" required {% if mode != 'login' %}minlength="8" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %} maxlength="128" placeholder="{% if mode == 'login' %}Введите пароль{% else %}Не менее 8 символов{% endif %}">
+<button type="button" data-toggle-password aria-label="Показать пароль">Показать</button>
+</div>{% if mode == 'register' %}<small>Используйте буквы и цифры. Простые пароли не подойдут.</small>{% endif %}</label>{% endif %}{% if mode == 'login' %}<a class="forgot-link" href="/forgot-password/">Не помню пароль</a>{% endif %}<div class="form-errors" role="alert" hidden>
+</div>
+<button class="button button-primary auth-submit" type="submit">{% if mode == 'register' %}Создать аккаунт{% elif mode == 'forgot' %}Отправить ссылку{% elif mode == 'reset' %}Сохранить пароль{% else %}Войти в Ballum{% endif %}{% include 'dashboard/includes/icon.html' with name='arrow' %}</button>
+</form>
+<p class="auth-switch">{% if mode == 'register' %}Уже есть аккаунт? <a href="/login/">Войти</a>{% elif mode == 'login' %}Пока нет аккаунта? <a href="/register/">Зарегистрироваться</a>{% else %}<a href="/login/">Вернуться ко входу</a>{% endif %}</p>
+<div class="auth-security">{% include 'dashboard/includes/icon.html' with name='shield' %}<span>Ваши учебные записи видите только вы</span>
+</div>
+</div>
+<div class="auth-copyright">© {% now 'Y' %} Ballum · Личный помощник студента</div>
+</main>
+</div>{% endblock %}

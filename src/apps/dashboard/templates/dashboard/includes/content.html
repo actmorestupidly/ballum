@@ -1,0 +1,38 @@
+{% load ui l10n %}
+{{ bootstrap|json_script:'app-data' }}
+<section class="page-heading entrance">
+<div>
+<div class="eyebrow">{% if page == 'overview' %}ВАШ СЕМЕСТР ПОД КОНТРОЛЕМ{% else %}ЛИЧНЫЙ КАБИНЕТ{% endif %}</div>
+<h1>{{ title }}{% if page == 'overview' %}<span class="heading-spark">✦</span>{% endif %}</h1>
+<p>{{ subtitle }}</p>
+</div>
+<div class="heading-actions">{% if semesters %}<label class="semester-picker">{% include 'dashboard/includes/icon.html' with name='calendar' %}<select id="semester-select" aria-label="Учебный семестр">{% for item in semesters %}<option value="{{ item.id }}" {% if item.id == semester.id %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select>{% include 'dashboard/includes/icon.html' with name='chevron' %}</label>{% endif %}{% if page == 'profile' %}<button class="button button-primary" data-create="semester">{% include 'dashboard/includes/icon.html' with name='plus' %}Новый семестр</button>{% elif semester %}<button class="button button-primary" data-create="{% if page == 'disciplines' %}discipline{% elif page == 'grades' %}grade{% elif page == 'attendance' %}attendance{% else %}assignment{% endif %}">{% include 'dashboard/includes/icon.html' with name='plus' %}{% if page == 'disciplines' %}Добавить дисциплину{% elif page == 'grades' %}Добавить баллы{% elif page == 'attendance' %}Отметить занятие{% else %}Добавить задание{% endif %}</button>{% endif %}</div>
+</section>
+{% if page == 'profile' %}{% include 'dashboard/includes/profile.html' %}
+{% elif not semester %}<section class="welcome-panel entrance">
+<div class="welcome-art">{% include 'dashboard/includes/icon.html' with name='book' %}</div>
+<span class="eyebrow">НАЧНЁМ С МАЛЕНЬКОГО ШАГА</span>
+<h2>Ваша учёба начинается здесь</h2>
+<p>Создайте семестр, добавьте предметы — и соберите всё важное в одном месте. Баллы, дедлайны и посещаемость будут всегда под рукой.</p>
+<button class="button button-primary" data-create="semester">{% include 'dashboard/includes/icon.html' with name='plus' %}Создать первый семестр</button>
+<div class="welcome-benefits">
+<span>100-балльная система</span>
+<span>Ваши личные данные</span>
+<span>Без лишней суеты</span>
+</div>
+</section>
+{% elif page == 'overview' %}{% include 'dashboard/includes/overview.html' %}
+{% elif page == 'disciplines' %}<div class="section-caption">
+<span>{{ discipline_count }} дисциплин в семестре</span>
+<span>Максимум по каждому предмету — 100 баллов</span>
+</div>
+<div class="subject-grid">{% for card in discipline_cards %}{% include 'dashboard/includes/subject-card.html' %}{% empty %}<div class="empty-state panel">
+<span class="empty-icon">{% include 'dashboard/includes/icon.html' with name='book' %}</span>
+<h2>Добавьте первый предмет</h2>
+<p>Укажите название и преподавателя. Остальное соберём по мере учёбы.</p>
+<button class="button button-primary" data-create="discipline">Добавить дисциплину</button>
+</div>{% endfor %}</div>
+{% elif page == 'detail' %}{% include 'dashboard/includes/detail.html' %}
+{% elif page == 'assignments' %}{% include 'dashboard/includes/assignments.html' %}
+{% elif page == 'grades' %}{% include 'dashboard/includes/grades.html' %}
+{% elif page == 'attendance' %}{% include 'dashboard/includes/attendance.html' %}{% endif %}

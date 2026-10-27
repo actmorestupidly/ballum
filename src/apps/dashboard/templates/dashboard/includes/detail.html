@@ -1,0 +1,45 @@
+{% load ui l10n %}<div class="detail-toolbar">
+<a class="text-link" href="/disciplines/">← Все дисциплины</a>
+<div class="row-actions">
+<button class="button button-secondary" data-edit="discipline" data-id="{{ detail.id }}">Редактировать предмет</button>
+</div>
+</div>{% if detail.description %}<p class="subject-description">{{ detail.description }}</p>{% endif %}<div class="detail-stats">
+<section class="panel">
+<span class="muted">Накопленные баллы</span>
+<div class="subject-score">
+<strong>{{ detail_stats.earned|points }}</strong>
+<span>/ 100</span>
+</div>
+<div class="progress-track">
+<span style="--progress:{{ detail_stats.progress|unlocalize }}%">
+</span>
+</div>
+<p class="small muted">По оценённым работам: {{ detail_stats.earned|points }} из {{ detail_stats.assessed_max|points }}{% if detail_stats.assessed_percent != None %} · {{ detail_stats.assessed_percent|points }}%{% endif %}</p>
+</section>
+<section class="panel">
+<span class="muted">Посещаемость</span>
+<div class="subject-score">
+<strong>{{ detail_stats.attendance|points }}</strong>
+<span>{% if detail_stats.attendance != None %}%{% endif %}</span>
+</div>
+<p class="small muted">Посещено {{ detail_stats.present }} · пропусков {{ detail_stats.absent }} · со справкой {{ detail_stats.excused }}</p>
+</section>
+<section class="panel">
+<span class="muted">Запланировано баллов</span>
+<div class="subject-score">
+<strong>{{ detail_stats.planned_max|points }}</strong>
+<span>/ 100</span>
+</div>
+<p class="small muted">Сумма максимальных баллов всех работ предмета</p>
+</section>
+</div>
+<div class="section-heading">
+<h2>Задания и работы</h2>
+<button class="button button-secondary" data-create="assignment" data-discipline="{{ detail.id }}">Добавить работу</button>
+</div>{% include 'dashboard/includes/assignments.html' %}<div class="section-heading">
+<h2>Полученные баллы</h2>
+<button class="button button-secondary" data-create="grade">Внести результат</button>
+</div>{% include 'dashboard/includes/grades.html' %}<div class="section-heading">
+<h2>История посещений</h2>
+<button class="button button-secondary" data-create="attendance" data-discipline="{{ detail.id }}">Отметить занятие</button>
+</div>{% include 'dashboard/includes/attendance.html' %}

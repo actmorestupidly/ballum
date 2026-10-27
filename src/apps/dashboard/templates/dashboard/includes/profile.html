@@ -1,0 +1,65 @@
+<div class="profile-layout">
+<section class="panel">
+<div class="panel-heading">
+<div>
+<h2>Личные данные</h2>
+<p>Познакомимся поближе</p>
+</div>
+<span class="avatar">{{ request.user.first_name|first|upper|default:'С' }}</span>
+</div>
+<form id="profile-form" class="form-fields">
+<div class="field-row">
+<label class="field">Имя<input name="first_name" value="{{ request.user.first_name }}" maxlength="150" required autocomplete="given-name">
+</label>
+<label class="field">Фамилия<input name="last_name" value="{{ request.user.last_name }}" maxlength="150" autocomplete="family-name">
+</label>
+</div>
+<label class="field">Email<input value="{{ request.user.email }}" disabled>
+<small>Используется для входа и восстановления доступа</small>
+</label>
+<div class="field-row">
+<label class="field">Учебная группа<input name="group_name" value="{{ profile.group_name }}" maxlength="80" placeholder="Например, ИВТ-201">
+</label>
+<label class="field">Курс<input name="course" type="number" min="1" max="8" value="{{ profile.course }}" required>
+</label>
+</div>
+<label class="field">Часовой пояс<input name="timezone" value="{{ request.user.timezone }}" list="timezone-options" required>
+<datalist id="timezone-options">
+<option value="Europe/Moscow">
+<option value="Europe/Kaliningrad">
+<option value="Europe/Samara">
+<option value="Asia/Yekaterinburg">
+<option value="Asia/Novosibirsk">
+<option value="Asia/Irkutsk">
+<option value="Asia/Vladivostok">
+<option value="UTC">
+</datalist>
+<small>Дедлайны и время занятий отображаются в этом часовом поясе</small>
+</label>
+<div class="form-errors" role="alert" hidden>
+</div>
+<button class="button button-primary" type="submit">Сохранить изменения</button>
+</form>
+</section>
+<section class="panel">
+<div class="panel-heading">
+<div>
+<h2>Учебные семестры</h2>
+<p>Каждый период — отдельная история</p>
+</div>
+</div>
+<div class="semester-list">{% for item in semesters %}<div class="semester-row">
+<div>
+<strong>{{ item.name }}</strong>
+<span>{{ item.course }} курс · {{ item.starts_on|date:'d.m.Y' }} — {{ item.ends_on|date:'d.m.Y' }}</span>
+</div>
+<div class="row-actions">
+<button class="icon-button" data-edit="semester" data-id="{{ item.id }}" aria-label="Редактировать семестр">{% include 'dashboard/includes/icon.html' with name='edit' %}</button>
+<button class="icon-button" data-delete="semester" data-id="{{ item.id }}" aria-label="Удалить семестр">{% include 'dashboard/includes/icon.html' with name='trash' %}</button>
+</div>
+</div>{% empty %}<p class="muted">Создайте первый семестр, чтобы начать вести учёбу.</p>{% endfor %}</div>
+<button class="button button-secondary full-width" data-create="semester">{% include 'dashboard/includes/icon.html' with name='plus' %}Добавить семестр</button>
+<div class="privacy-note">{% include 'dashboard/includes/icon.html' with name='shield' %}<p>Это ваше личное пространство. Учебные записи доступны только вашему аккаунту.</p>
+</div>
+</section>
+</div>

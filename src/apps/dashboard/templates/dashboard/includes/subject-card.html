@@ -1,0 +1,25 @@
+{% load ui l10n %}<article class="panel subject-card">
+<div class="subject-card-top">
+<span class="subject-monogram">{{ card.subject.name|first }}</span>
+<div class="row-actions">
+<button class="icon-button" data-edit="discipline" data-id="{{ card.subject.id }}" aria-label="Редактировать {{ card.subject.name }}">{% include 'dashboard/includes/icon.html' with name='edit' %}</button>
+<button class="icon-button" data-delete="discipline" data-id="{{ card.subject.id }}" aria-label="Удалить {{ card.subject.name }}">{% include 'dashboard/includes/icon.html' with name='trash' %}</button>
+</div>
+</div>
+<a class="subject-title" href="{% url 'dashboard:detail' card.subject.id %}">
+<h2>{{ card.subject.name }}</h2>
+</a>
+<p class="muted">{{ card.subject.teacher|default:'Преподаватель не указан' }}</p>
+<div class="subject-score">
+<strong>{{ card.earned|points }}</strong>
+<span>/ 100 баллов</span>
+</div>
+<div class="progress-track" role="progressbar" aria-label="Баллы по дисциплине" aria-valuenow="{{ card.earned|unlocalize }}" aria-valuemin="0" aria-valuemax="100">
+<span style="--progress:{{ card.progress|unlocalize }}%">
+</span>
+</div>
+<div class="subject-card-bottom">
+<span>{{ card.active }} {{ card.active|pluralize_ru:"активное задание,активных задания,активных заданий" }}</span>
+<span>{% include 'dashboard/includes/icon.html' with name='calendar' %}{{ card.attendance|points }}{% if card.attendance != None %}%{% endif %}</span>
+</div>
+</article>

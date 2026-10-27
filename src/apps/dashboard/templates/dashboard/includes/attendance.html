@@ -1,0 +1,63 @@
+{% load ui %}<div class="attendance-summary">
+<div class="panel">
+<span class="muted">Посещаемость за семестр</span>
+<strong>{{ attendance_stats.percent|points }}{% if attendance_stats.percent != None %}%{% endif %}</strong>
+</div>
+<div class="panel">
+<span class="muted">Посещено</span>
+<strong>{{ attendance_stats.present }}</strong>
+</div>
+<div class="panel">
+<span class="muted">Пропущено</span>
+<strong>{{ attendance_stats.absent }}</strong>
+</div>
+<div class="panel">
+<span class="muted">Со справкой</span>
+<strong>{{ attendance_stats.excused }}</strong>
+</div>
+</div>
+<div class="info-strip">{% include 'dashboard/includes/icon.html' with name='shield' %}<span>Отметка «Пропуск со справкой» означает подтверждённую уважительную причину. Такие занятия полностью исключаются из расчёта и не снижают процент посещаемости.</span>
+</div>
+<div class="panel table-panel">
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>Занятие</th>
+<th>Дисциплина</th>
+<th>Отметка</th>
+<th>Комментарий</th>
+<th>
+<span class="sr-only">Действия</span>
+</th>
+</tr>
+</thead>
+<tbody>{% for visit in visit_rows %}<tr>
+<td>
+<strong>{{ visit.occurred_at|date:'j E Y' }}</strong>
+<span class="cell-subtitle">{{ visit.occurred_at|date:'H:i' }}</span>
+</td>
+<td>{{ visit.discipline.name }}</td>
+<td>
+<span class="badge visit-{{ visit.status }}">{{ visit.get_status_display }}</span>
+</td>
+<td>{{ visit.comment|default:'—' }}</td>
+<td>
+<div class="row-actions">
+<button class="icon-button" data-edit="attendance" data-id="{{ visit.id }}" aria-label="Изменить отметку посещения">{% include 'dashboard/includes/icon.html' with name='edit' %}</button>
+<button class="icon-button" data-delete="attendance" data-id="{{ visit.id }}" aria-label="Удалить отметку посещения">{% include 'dashboard/includes/icon.html' with name='trash' %}</button>
+</div>
+</td>
+</tr>{% empty %}<tr>
+<td colspan="5">
+<div class="empty-state">
+<span class="empty-icon">{% include 'dashboard/includes/icon.html' with name='calendar' %}</span>
+<h2>История начинается с одного занятия</h2>
+<p>Отметьте посещение — статистика рассчитается автоматически.</p>
+<button class="button button-primary" data-create="attendance">Отметить занятие</button>
+</div>
+</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+</div>

@@ -1,0 +1,6 @@
+.venv
+.idea
+.git
+.env
+**/__pycache__
+src/staticfiles

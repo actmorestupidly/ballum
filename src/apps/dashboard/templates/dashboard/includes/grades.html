@@ -1,0 +1,46 @@
+{% load ui %}<div class="info-strip">{% include 'dashboard/includes/icon.html' with name='chart' %}<span>Максимум по дисциплине — <strong>100 баллов</strong>. Дробные значения сохраняются с точностью до сотых. Сначала создайте работу с максимальным баллом, затем внесите результат.</span>
+</div>
+<div class="panel table-panel">
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>Работа</th>
+<th>Дисциплина</th>
+<th>Результат</th>
+<th>Дата</th>
+<th>
+<span class="sr-only">Действия</span>
+</th>
+</tr>
+</thead>
+<tbody>{% for grade in grade_rows %}<tr>
+<td>
+<strong>{{ grade.assignment.title }}</strong>
+<span class="cell-subtitle">{{ grade.assignment.get_kind_display }}{% if grade.comment %} · {{ grade.comment }}{% endif %}</span>
+</td>
+<td>{{ grade.assignment.discipline.name }}</td>
+<td>
+<span class="score-pill">{{ grade.score|points }} <span>/ {{ grade.assignment.max_score|points }}</span>
+</span>
+</td>
+<td>{{ grade.received_on|date:'j E Y' }}</td>
+<td>
+<div class="row-actions">
+<button class="icon-button" data-edit="grade" data-id="{{ grade.id }}" aria-label="Редактировать результат {{ grade.assignment.title }}">{% include 'dashboard/includes/icon.html' with name='edit' %}</button>
+<button class="icon-button" data-delete="grade" data-id="{{ grade.id }}" aria-label="Удалить результат {{ grade.assignment.title }}">{% include 'dashboard/includes/icon.html' with name='trash' %}</button>
+</div>
+</td>
+</tr>{% empty %}<tr>
+<td colspan="5">
+<div class="empty-state">
+<span class="empty-icon">{% include 'dashboard/includes/icon.html' with name='chart' %}</span>
+<h2>Сохраните первый результат</h2>
+<p>Баллы за лабораторные, тесты и другие работы соберутся в историю.</p>
+<button class="button button-primary" data-create="grade">Добавить баллы</button>
+</div>
+</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+</div>

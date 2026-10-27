@@ -1,0 +1,19 @@
+{% load static %}<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F8FAFC">
+<meta name="description" content="Ballum — ваш персональный помощник в учёбе. Предметы, баллы, посещаемость и дедлайны в одном месте.">
+<title>{% block title %}Ballum{% endblock %}</title>
+<link rel="icon" href="{% static 'dashboard/favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
+<script src="{% static 'dashboard/js/api.js' %}" defer>
+</script>
+<script src="{% static 'dashboard/js/dashboard.js' %}" defer>
+</script>
+</head>
+<body>{% include 'dashboard/includes/icons.html' %}<a href="#main-content" class="skip-link">Перейти к содержимому</a>{% csrf_token %}{% block body %}{% endblock %}<div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="false">
+</div>
+</body>
+</html>

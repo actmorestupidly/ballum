@@ -1,0 +1,88 @@
+{% extends 'dashboard/base.html' %}{% load ui %}
+{% block title %}{{ title }} · Ballum{% endblock %}
+{% block body %}
+<div class="app-shell" data-app>
+  <button class="mobile-overlay" aria-label="Закрыть меню" data-close-nav hidden>
+</button>
+  <aside class="sidebar" id="sidebar" aria-label="Главное меню">
+    <a class="brand" href="/">
+<span class="brand-mark">b<span>
+</span>
+</span>
+<span>ballum<span class="brand-dot">.</span>
+</span>
+</a>
+    <button class="icon-button sidebar-close" data-close-nav aria-label="Закрыть меню">{% include 'dashboard/includes/icon.html' with name='close' %}</button>
+    <div class="sidebar-label">ВАША УЧЁБА</div>
+    <nav class="main-nav">{% for key,path,label,icon in navigation %}<a href="{{ path }}" class="nav-item {% if page == key or page == 'detail' and key == 'disciplines' %}is-active{% endif %}" {% if page == key %}aria-current="page"{% endif %}>{% include 'dashboard/includes/icon.html' with name=icon %}<span>{{ label }}</span>{% if key == 'assignments' and active_count %}<span class="nav-count">{{ active_count }}</span>{% endif %}</a>{% endfor %}</nav>
+    <div class="sidebar-bottom">
+<div class="sidebar-note">
+<span class="small-symbol">✦</span>
+<strong>В своём темпе.</strong>
+<p>Маленькие шаги сегодня — большие результаты завтра.</p>
+</div>
+<a href="/profile/" class="nav-item {% if page == 'profile' %}is-active{% endif %}">{% include 'dashboard/includes/icon.html' with name='user' %}<span>Профиль и настройки</span>
+</a>
+<button class="nav-item logout" data-logout>{% include 'dashboard/includes/icon.html' with name='logout' %}<span>Выйти из аккаунта</span>
+</button>
+<div class="sidebar-footer">
+<span>Личный помощник студента</span>
+<span>v1.0</span>
+</div>
+</div>
+  </aside>
+  <div class="workspace">
+    <header class="toolbar">
+<div class="toolbar-context">
+<button class="icon-button burger" data-open-nav aria-expanded="false" aria-controls="sidebar" aria-label="Открыть меню">{% include 'dashboard/includes/icon.html' with name='menu' %}</button>
+<span class="toolbar-eyebrow">Личный кабинет</span>
+<span class="toolbar-divider">/</span>
+<span>{{ title }}</span>
+</div>
+<div class="toolbar-right">
+<span class="today-label">{{ today|date:'j E Y' }}</span>
+<a class="avatar" href="/profile/" aria-label="Открыть профиль">{{ request.user.first_name|first|upper|default:'С' }}</a>
+</div>
+</header>
+    <main id="main-content" tabindex="-1">
+<div id="page-content">{% include 'dashboard/includes/content.html' %}</div>
+<footer class="page-footer">
+<span>Ballum — учёба становится понятнее</span>
+<span>Каждый балл имеет значение.</span>
+</footer>
+</main>
+  </div>
+</div>
+<dialog id="editor-dialog" class="editor-dialog" aria-labelledby="dialog-title">
+<div class="dialog-head">
+<div>
+<span class="eyebrow">ВАШ УЧЕБНЫЙ ПРОЦЕСС</span>
+<h2 id="dialog-title">
+</h2>
+</div>
+<button class="icon-button" data-close-dialog aria-label="Закрыть">{% include 'dashboard/includes/icon.html' with name='close' %}</button>
+</div>
+<form id="editor-form">
+<div id="dialog-fields" class="form-fields">
+</div>
+<div id="dialog-errors" class="form-errors" role="alert" hidden>
+</div>
+<div class="dialog-actions">
+<button type="button" class="button button-secondary" data-close-dialog>Отмена</button>
+<button class="button button-primary" type="submit">Сохранить</button>
+</div>
+</form>
+</dialog>
+<dialog id="confirm-dialog" class="editor-dialog confirm-dialog" aria-labelledby="confirm-title">
+<div class="dialog-head">
+<h2 id="confirm-title">Удалить запись?</h2>
+<button class="icon-button" data-close-confirm aria-label="Закрыть">{% include 'dashboard/includes/icon.html' with name='close' %}</button>
+</div>
+<p id="confirm-copy">
+</p>
+<div class="dialog-actions">
+<button class="button button-secondary" data-close-confirm>Отмена</button>
+<button class="button button-danger" id="confirm-delete">Удалить</button>
+</div>
+</dialog>
+{% endblock %}

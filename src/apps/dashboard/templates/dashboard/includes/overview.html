@@ -1,0 +1,152 @@
+{% load ui l10n %}
+<div class="stat-grid entrance">
+<article class="stat-card">
+<div class="stat-top">
+<span>Дисциплины</span>
+<span class="stat-icon">{% include 'dashboard/includes/icon.html' with name='book' %}</span>
+</div>
+<div class="stat-value">{{ discipline_count }}<span>{{ discipline_count|pluralize_ru:"предмет,предмета,предметов" }}</span>
+</div>
+<div class="stat-bottom">В фокусе этого семестра</div>
+</article>
+<article class="stat-card">
+<div class="stat-top">
+<span>Посещаемость</span>
+<span class="stat-icon green">{% include 'dashboard/includes/icon.html' with name='calendar' %}</span>
+</div>
+<div class="stat-value">{{ attendance_stats.percent|points }}{% if attendance_stats.percent != None %}<span>%</span>{% endif %}</div>
+<div class="stat-bottom">{% if attendance_stats.counted %}{{ attendance_stats.present }} из {{ attendance_stats.counted }} занятий{% else %}Появится после первой отметки{% endif %}</div>
+</article>
+<article class="stat-card">
+<div class="stat-top">
+<span>Активные задания</span>
+<span class="stat-icon blue">{% include 'dashboard/includes/icon.html' with name='check' %}</span>
+</div>
+<div class="stat-value">{{ active_count }}<span>в работе</span>
+</div>
+<div class="stat-bottom">{{ completed_count }} выполнено за семестр</div>
+</article>
+<article class="stat-card">
+<div class="stat-top">
+<span>Просрочено</span>
+<span class="stat-icon {% if overdue_count %}red{% else %}amber{% endif %}">{% include 'dashboard/includes/icon.html' with name='clock' %}</span>
+</div>
+<div class="stat-value {% if overdue_count %}danger-text{% endif %}">{{ overdue_count }}<span>{{ overdue_count|pluralize_ru:"задание,задания,заданий" }}</span>
+</div>
+<div class="stat-bottom">{% if overdue_count %}Стоит уделить немного внимания{% else %}<span class="success-text">Всё идёт по плану</span>{% endif %}</div>
+</article>
+</div>
+<div class="overview-columns entrance">
+<section class="panel progress-panel">
+<div class="panel-heading">
+<div>
+<h2>Прогресс по дисциплинам</h2>
+<p>Ваши баллы складываются в результат</p>
+</div>
+<a class="text-link" href="/disciplines/">Все предметы {% include 'dashboard/includes/icon.html' with name='arrow' %}</a>
+</div>
+<div class="discipline-progress-list">{% for card in discipline_cards|slice:':5' %}<a class="progress-row" href="{% url 'dashboard:detail' card.subject.id %}">
+<span class="subject-monogram">{{ card.subject.name|first }}</span>
+<div class="progress-row-body">
+<div class="progress-row-title">
+<strong>{{ card.subject.name }}</strong>
+<span>
+<b>{{ card.earned|points }}</b> / 100</span>
+</div>
+<div class="progress-track" role="progressbar" aria-label="Баллы: {{ card.subject.name }}" aria-valuenow="{{ card.earned|unlocalize }}" aria-valuemin="0" aria-valuemax="100">
+<span style="--progress:{{ card.progress|unlocalize }}%">
+</span>
+</div>
+<div class="progress-row-foot">
+<span>{{ card.subject.teacher|default:'Преподаватель не указан' }}</span>
+<span>{{ card.active }} {{ card.active|pluralize_ru:"активное задание,активных задания,активных заданий" }}</span>
+</div>
+</div>
+</a>{% empty %}<div class="empty-state compact">
+<span class="empty-icon">{% include 'dashboard/includes/icon.html' with name='book' %}</span>
+<h3>Предметы ещё не добавлены</h3>
+<p>Начните с первой дисциплины — здесь появится ваш прогресс.</p>
+<button class="button button-secondary" data-create="discipline">Добавить предмет</button>
+</div>{% endfor %}</div>
+</section>
+<section class="panel deadlines-panel">
+<div class="panel-heading">
+<div>
+<h2>Ближайшие дедлайны</h2>
+<p>Главное — успеть вовремя</p>
+</div>
+<span class="heading-icon">{% include 'dashboard/includes/icon.html' with name='clock' %}</span>
+</div>
+<div class="deadline-list">{% for task in overdue %}<a href="/assignments/?deadline=overdue" class="deadline-item overdue">
+<span class="deadline-marker">
+</span>
+<div>
+<strong>{{ task.title }}</strong>
+<span>{{ task.discipline.name }}</span>
+<small class="danger-text">Просрочено · {{ task.deadline|date:'j E, H:i' }}</small>
+</div>
+</a>{% endfor %}{% for task in upcoming %}<button class="deadline-item" data-edit="assignment" data-id="{{ task.id }}">
+<span class="deadline-marker">
+</span>
+<div>
+<strong>{{ task.title }}</strong>
+<span>{{ task.discipline.name }}</span>
+<small data-deadline="{{ task.deadline|date:'c' }}">{{ task.deadline|date:'j E, H:i' }}</small>
+</div>
+</button>{% empty %}{% if not overdue %}<div class="empty-state compact">
+<span class="empty-icon">{% include 'dashboard/includes/icon.html' with name='check' %}</span>
+<h3>Можно выдохнуть</h3>
+<p>Ближайших дедлайнов пока нет. Добавьте задание, чтобы ничего не забыть.</p>
+</div>{% endif %}{% endfor %}</div>
+<a class="panel-bottom-link" href="/assignments/">Открыть все задания {% include 'dashboard/includes/icon.html' with name='arrow' %}</a>
+</section>
+</div>
+<div class="overview-columns lower-columns entrance">
+<section class="panel">
+<div class="panel-heading">
+<div>
+<h2>Последние результаты</h2>
+<p>Маленькие победы на пути к цели</p>
+</div>
+<a class="text-link" href="/grades/">История {% include 'dashboard/includes/icon.html' with name='arrow' %}</a>
+</div>
+<div class="recent-results">{% for grade in recent_grades %}<div class="result-row">
+<span class="result-symbol">{% include 'dashboard/includes/icon.html' with name='check' %}</span>
+<div>
+<strong>{{ grade.assignment.title }}</strong>
+<span>{{ grade.assignment.discipline.name }} · {{ grade.received_on|date:'j E' }}</span>
+</div>
+<div class="result-score">+{{ grade.score|points }}<small>из {{ grade.assignment.max_score|points }}</small>
+</div>
+</div>{% empty %}<div class="empty-state compact">
+<p>Получили первые баллы? Сохраните результат — он сразу появится здесь.</p>
+<button class="button button-secondary" data-create="grade">Добавить баллы</button>
+</div>{% endfor %}</div>
+</section>
+<section class="panel">
+<div class="panel-heading">
+<div>
+<h2>Учебный ритм</h2>
+<p>Посещаемость за последние 7 дней</p>
+</div>
+</div>
+<div class="week-chart" role="img" aria-label="Посещаемость по дням за последнюю неделю">{% for day in week %}<div class="week-day">
+<span class="week-value">{% if day.percent != None %}{{ day.percent }}%{% else %}—{% endif %}</span>
+<div class="week-bar">
+<span style="height:{{ day.percent|default_if_none:0|unlocalize }}%" title="{{ day.date|date:'j E' }}: {{ day.present }} посещений, {{ day.absent }} пропусков, {{ day.excused }} со справкой">
+</span>
+</div>
+<span>{{ day.date|date:'D' }}</span>
+<small>{{ day.date|date:'d' }}</small>
+</div>{% endfor %}</div>
+<div class="chart-note">
+<span class="legend-dot">
+</span>Пропуски со справкой исключены из расчёта</div>
+</section>
+</div>
+<div class="rating-note">{% include 'dashboard/includes/icon.html' with name='shield' %}<p>
+<strong>Академический рейтинг</strong>
+<span>Добавим расчёт после утверждения правил университета. Сейчас здесь — ваши личные показатели.</span>
+</p>
+<span class="badge neutral">Ожидает регламента</span>
+</div>
